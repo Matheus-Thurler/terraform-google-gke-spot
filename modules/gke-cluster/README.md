@@ -2,13 +2,13 @@
 
 Provisions a cost-effective GKE zonal cluster with a spot instance node pool on Google Cloud Platform.
 
-This submodule is the core component of the [terraform-google-gke-spot](https://registry.terraform.io/modules/Matheus-Thurler/spot/gke/latest) module.
+This submodule is the core component of the [terraform-google-gke-spot](https://registry.terraform.io/modules/Matheus-Thurler/gke-spot/google/latest) module.
 
 ## Usage
 
 ```hcl
 module "gke_spot" {
-  source  = "Matheus-Thurler/spot/gke//modules/gke-cluster"
+  source  = "Matheus-Thurler/gke-spot/google//modules/gke-cluster"
   version = "~> 1.0"
 
   project_id   = "my-gcp-project"
@@ -33,14 +33,14 @@ module "gke_spot" {
 ## Requirements
 
 | Name | Version |
-| ---- | ------- |
+|------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.0 |
 | <a name="requirement_google"></a> [google](#requirement\_google) | >= 5.0.0 |
 
 ## Providers
 
 | Name | Version |
-| ---- | ------- |
+|------|---------|
 | <a name="provider_google"></a> [google](#provider\_google) | >= 5.0.0 |
 
 ## Modules
@@ -50,14 +50,14 @@ No modules.
 ## Resources
 
 | Name | Type |
-| ---- | ---- |
+|------|------|
 | [google_container_cluster.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/container_cluster) | resource |
 | [google_container_node_pool.spot](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/container_node_pool) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-| ---- | ----------- | ---- | ------- | :------: |
+|------|-------------|------|---------|:--------:|
 | <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | Name of the GKE cluster | `string` | n/a | yes |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | GCP project ID | `string` | n/a | yes |
 | <a name="input_disk_size_gb"></a> [disk\_size\_gb](#input\_disk\_size\_gb) | Disk size in GB for each node | `number` | `30` | no |
@@ -79,7 +79,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-| ---- | ----------- |
+|------|-------------|
 | <a name="output_cluster_ca_certificate"></a> [cluster\_ca\_certificate](#output\_cluster\_ca\_certificate) | CA certificate of the GKE cluster |
 | <a name="output_cluster_endpoint"></a> [cluster\_endpoint](#output\_cluster\_endpoint) | Endpoint of the GKE cluster |
 | <a name="output_cluster_location"></a> [cluster\_location](#output\_cluster\_location) | Location (zone) of the cluster |
