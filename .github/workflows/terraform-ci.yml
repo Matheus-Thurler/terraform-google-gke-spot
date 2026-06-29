@@ -50,20 +50,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check terraform-docs (root)
-        uses: terraform-docs/gh-actions@v1
-        with:
-          working-dir: .
-          config-file: .terraform-docs.yml
-          output-method: inject
-          git-push: "false"
-          fail-on-diff: "true"
+      - name: Install terraform-docs
+        run: |
+          curl -sSLo td.tar.gz "https://terraform-docs.io/dl/v0.24.0/terraform-docs-v0.24.0-linux-amd64.tar.gz"
+          tar -xzf td.tar.gz
+          sudo mv terraform-docs /usr/local/bin/
 
-      - name: Check terraform-docs (submodule)
-        uses: terraform-docs/gh-actions@v1
-        with:
-          working-dir: modules/gke-cluster
-          config-file: .terraform-docs.yml
-          output-method: inject
-          git-push: "false"
-          fail-on-diff: "true"
+      - name: Check terraform-docs
+        run: |
+          terraform-docs markdown table --config .terraform-docs.yml --output-mode inject --output-file README.md .
+          terraform-docs markdown table --config .terraform-docs.yml --output-mode inject --output-file README.md modules/gke-cluster
+          git diff --exit-code

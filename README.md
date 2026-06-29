@@ -1,6 +1,6 @@
 # terraform-google-gke-spot
 
-[![Terraform Registry](https://img.shields.io/badge/Terraform%20Registry-Matheus--Thurler%2Fgke-spot%2Fgoogle-blue?logo=terraform)](https://registry.terraform.io/modules/Matheus-Thurler/gke-spot/google/latest)
+[![Terraform Registry](https://img.shields.io/badge/Terraform%20Registry-Matheus--Thurler%2Fgke--spot%2Fgoogle-blue?logo=terraform)](https://registry.terraform.io/modules/Matheus-Thurler/gke-spot/google/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/Matheus-Thurler/terraform-google-gke-spot/terraform-ci.yml?branch=main&label=Terraform%20CI&logo=githubactions)](https://github.com/Matheus-Thurler/terraform-google-gke-spot/actions/workflows/terraform-ci.yml)
 
 Terraform module for deploying a **cost-effective GKE cluster** on Google Cloud Platform using the free-tier zonal cluster and spot instances.
