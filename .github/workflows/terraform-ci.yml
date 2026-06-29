@@ -50,10 +50,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check terraform-docs
+      - name: Check terraform-docs (root)
+        uses: terraform-docs/gh-actions@v1
+        with:
+          working-dir: .
+          config-file: .terraform-docs.yml
+          output-method: inject
+          git-push: "false"
+          fail-on-diff: "true"
+
+      - name: Check terraform-docs (submodule)
         uses: terraform-docs/gh-actions@v1
         with:
           working-dir: modules/gke-cluster
+          config-file: .terraform-docs.yml
           output-method: inject
           git-push: "false"
           fail-on-diff: "true"
