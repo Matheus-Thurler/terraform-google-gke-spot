@@ -20,6 +20,11 @@ output "node_pool_name" {
   value       = google_container_node_pool.spot.name
 }
 
+output "system_node_pool_name" {
+  description = "Name of the on-demand system node pool (null if disabled)"
+  value       = try(google_container_node_pool.system[0].name, null)
+}
+
 output "cluster_location" {
   description = "Location (zone) of the cluster"
   value       = google_container_cluster.this.location

@@ -72,11 +72,52 @@ resource "google_container_node_pool" "spot" {
       spot = var.spot_enabled ? "true" : "false"
     })
 
-    taint {
-      key    = "cloud.google.com/gke-spot"
-      value  = "true"
-      effect = "NO_SCHEDULE"
+    # GKE also applies this taint when spot = true. Keep it in Terraform so
+    # intent is explicit. Only DaemonSets get auto-tolerations; Deployments
+    # (kube-dns, metrics-server, GMP) need the on-demand system pool below.
+    dynamic "taint" {
+      for_each = var.spot_enabled ? [1] : []
+      content {
+        key    = "cloud.google.com/gke-spot"
+        value  = "true"
+        effect = "NO_SCHEDULE"
+      }
     }
+  }
+
+  management {
+    auto_repair  = true
+    auto_upgrade = true
+  }
+}
+
+resource "google_container_node_pool" "system" {
+  count = var.spot_enabled && var.enable_system_node_pool ? 1 : 0
+
+  name     = "${var.cluster_name}-system"
+  location = var.zone
+  project  = var.project_id
+  cluster  = google_container_cluster.this.name
+
+  node_count = var.system_node_count
+
+  node_config {
+    machine_type = var.system_machine_type
+    disk_size_gb = var.system_disk_size_gb
+    disk_type    = var.disk_type
+    spot         = false
+
+    oauth_scopes = [
+      "https://www.googleapis.com/auth/cloud-platform",
+    ]
+
+    workload_metadata_config {
+      mode = "GKE_METADATA"
+    }
+
+    labels = merge(var.labels, {
+      workload = "system"
+    })
   }
 
   management {

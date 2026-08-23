@@ -22,5 +22,10 @@ module "gke_spot" {
   enable_network_policy  = var.enable_network_policy
   maintenance_start_time = var.maintenance_start_time
 
+  enable_system_node_pool = var.enable_system_node_pool
+  system_node_count       = var.system_node_count
+  system_machine_type     = var.system_machine_type
+  system_disk_size_gb     = var.system_disk_size_gb
+
   labels = var.labels
 }

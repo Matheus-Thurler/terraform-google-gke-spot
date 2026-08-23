@@ -92,6 +92,30 @@ variable "maintenance_start_time" {
   default     = "03:00"
 }
 
+variable "enable_system_node_pool" {
+  description = "Create a small on-demand node pool for GKE system Deployments (kube-dns, metrics-server, GMP). Required when the workload pool is Spot: GKE only auto-tolerates DaemonSets, not Deployments."
+  type        = bool
+  default     = true
+}
+
+variable "system_node_count" {
+  description = "Number of nodes in the on-demand system pool"
+  type        = number
+  default     = 1
+}
+
+variable "system_machine_type" {
+  description = "Machine type for the on-demand system pool"
+  type        = string
+  default     = "e2-small"
+}
+
+variable "system_disk_size_gb" {
+  description = "Disk size in GB for system pool nodes"
+  type        = number
+  default     = 20
+}
+
 variable "labels" {
   description = "Labels to apply to the cluster and nodes"
   type        = map(string)

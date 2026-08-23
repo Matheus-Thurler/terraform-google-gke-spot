@@ -83,6 +83,26 @@ variable "maintenance_start_time" {
   default = "03:00"
 }
 
+variable "enable_system_node_pool" {
+  type    = bool
+  default = true
+}
+
+variable "system_node_count" {
+  type    = number
+  default = 1
+}
+
+variable "system_machine_type" {
+  type    = string
+  default = "e2-small"
+}
+
+variable "system_disk_size_gb" {
+  type    = number
+  default = 20
+}
+
 variable "labels" {
   type = map(string)
   default = {

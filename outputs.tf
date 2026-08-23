@@ -20,6 +20,11 @@ output "node_pool_name" {
   value       = module.gke_cluster.node_pool_name
 }
 
+output "system_node_pool_name" {
+  description = "Name of the on-demand system node pool (null if disabled)"
+  value       = module.gke_cluster.system_node_pool_name
+}
+
 output "cluster_location" {
   description = "Location (zone) of the cluster"
   value       = module.gke_cluster.cluster_location

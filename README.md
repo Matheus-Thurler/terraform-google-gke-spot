@@ -13,6 +13,7 @@ GKE offers **one free zonal cluster per billing account** (no cluster management
 
 - GKE zonal cluster (free management fee)
 - Spot instance node pool (up to 91% cost reduction)
+- On-demand **system node pool** so kube-dns / metrics-server can schedule (Spot taint)
 - Configurable machine types and node count
 - Auto-scaling support
 - Workload Identity enabled by default
@@ -77,6 +78,27 @@ The double slash is a **delimiter**, not a URL path. It tells Terraform: "downlo
 
 The same rule applies to Git sources (`git::https://...//path`) and local paths are unrelated — only the Registry/Git remote syntax uses `//`.
 
+## Spot taint and system pods
+
+GKE (and this module) taint Spot nodes with `cloud.google.com/gke-spot=true:NoSchedule`.
+
+Only **DaemonSets** managed by GKE (kube-proxy, fluentbit, netd, CSI, metadata-server) get that toleration automatically. **Deployments** such as kube-dns, metrics-server, Konnectivity, and GMP stay `Pending` on an all-Spot cluster.
+
+This module therefore creates a small **on-demand** system pool by default (`e2-small` × 1). Disable with `enable_system_node_pool = false` only if you know you will tolerate every system Deployment yourself.
+
+Workloads that should run on Spot nodes need:
+
+```yaml
+spec:
+  tolerations:
+    - key: cloud.google.com/gke-spot
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+```
+
+Without that toleration, pods land on the system pool (or stay Pending if it is full).
+
 ## Examples
 
 - [Simple](./examples/simple/) — Minimal cluster with defaults
@@ -89,6 +111,7 @@ Estimates from Infracost (us-central1, 2 nodes, 30 GB pd-standard disk each). Cl
 | Component | Cost |
 |-----------|------|
 | GKE cluster management (zonal) | **$0/month** (free tier) |
+| 1x e2-small on-demand (system pool, default) | ~$12/month |
 | 2x e2-micro spot nodes | ~$8.50/month |
 | 2x e2-small spot nodes | ~$14.60/month |
 | 2x e2-medium spot nodes | ~$27/month |
@@ -126,6 +149,7 @@ No resources.
 | <a name="input_disk_size_gb"></a> [disk\_size\_gb](#input\_disk\_size\_gb) | Disk size in GB for each node | `number` | `30` | no |
 | <a name="input_disk_type"></a> [disk\_type](#input\_disk\_type) | Disk type for nodes (pd-standard or pd-ssd) | `string` | `"pd-standard"` | no |
 | <a name="input_enable_network_policy"></a> [enable\_network\_policy](#input\_enable\_network\_policy) | Enable network policy on the cluster | `bool` | `false` | no |
+| <a name="input_enable_system_node_pool"></a> [enable\_system\_node\_pool](#input\_enable\_system\_node\_pool) | Create a small on-demand node pool for GKE system Deployments (kube-dns, metrics-server, GMP). Required when the workload pool is Spot. | `bool` | `true` | no |
 | <a name="input_kubernetes_version"></a> [kubernetes\_version](#input\_kubernetes\_version) | Kubernetes version (leave empty for latest) | `string` | `""` | no |
 | <a name="input_labels"></a> [labels](#input\_labels) | Labels to apply to the cluster and nodes | `map(string)` | `{}` | no |
 | <a name="input_machine_type"></a> [machine\_type](#input\_machine\_type) | Machine type for nodes | `string` | `"e2-medium"` | no |
@@ -137,6 +161,9 @@ No resources.
 | <a name="input_region"></a> [region](#input\_region) | GCP region | `string` | `"us-central1"` | no |
 | <a name="input_spot_enabled"></a> [spot\_enabled](#input\_spot\_enabled) | Enable spot instances for the node pool | `bool` | `true` | no |
 | <a name="input_subnetwork"></a> [subnetwork](#input\_subnetwork) | VPC subnetwork name | `string` | `"default"` | no |
+| <a name="input_system_disk_size_gb"></a> [system\_disk\_size\_gb](#input\_system\_disk\_size\_gb) | Disk size in GB for system pool nodes | `number` | `20` | no |
+| <a name="input_system_machine_type"></a> [system\_machine\_type](#input\_system\_machine\_type) | Machine type for the on-demand system pool | `string` | `"e2-small"` | no |
+| <a name="input_system_node_count"></a> [system\_node\_count](#input\_system\_node\_count) | Number of nodes in the on-demand system pool | `number` | `1` | no |
 | <a name="input_zone"></a> [zone](#input\_zone) | GCP zone for the zonal cluster (free tier) | `string` | `"us-central1-a"` | no |
 
 ## Outputs
@@ -149,6 +176,7 @@ No resources.
 | <a name="output_cluster_name"></a> [cluster\_name](#output\_cluster\_name) | Name of the GKE cluster |
 | <a name="output_get_credentials_command"></a> [get\_credentials\_command](#output\_get\_credentials\_command) | gcloud command to get cluster credentials |
 | <a name="output_node_pool_name"></a> [node\_pool\_name](#output\_node\_pool\_name) | Name of the spot node pool |
+| <a name="output_system_node_pool_name"></a> [system\_node\_pool\_name](#output\_system\_node\_pool\_name) | Name of the on-demand system node pool (null if disabled) |
 <!-- END_TF_DOCS -->
 
 ## Contributing
